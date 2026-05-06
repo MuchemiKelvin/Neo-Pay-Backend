@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionKind {
+  STK_PUSH
+  B2B_TRANSFER
+}
+
+enum TransactionStatus {
+  INITIATED
+  FAILED
+}
+
+enum WebhookKind {
+  STK
+  B2B_RESULT
+  B2B_TIMEOUT
+}
+
+model PaymentTransaction {
+  id               Int               @id @default(autoincrement())
+  txUid            String            @unique
+  kind             TransactionKind
+  status           TransactionStatus
+  amount           Float
+  phoneNumber      String?
+  accountReference String?
+  description      String?
+  receiverShortcode String?
+  remarks          String?
+  providerStatus   Int?
+  providerResponse Json?
+  errorMessage     String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model WebhookEvent {
+  id               Int         @id @default(autoincrement())
+  kind             WebhookKind
+  payload          Json
+  forwarded        Boolean     @default(false)
+  forwardTarget    String?
+  forwardStatus    Int?
+  forwardError     String?
+  createdAt        DateTime    @default(now())
+}
+
